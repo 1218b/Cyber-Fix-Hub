@@ -1,0 +1,142 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'Rajdhani', sans-serif;
+
+  --color-background: hsl(240 20% 3%);
+  --color-foreground: hsl(180 100% 95%);
+  --color-border: hsl(320 100% 55% / 0.3);
+  --color-input: hsl(320 100% 55% / 0.3);
+  --color-ring: hsl(320 100% 55%);
+
+  --color-card: hsl(240 25% 6%);
+  --color-card-foreground: hsl(180 100% 95%);
+  --color-card-border: hsl(320 100% 55% / 0.4);
+
+  --color-popover: hsl(240 25% 6%);
+  --color-popover-foreground: hsl(180 100% 95%);
+  --color-popover-border: hsl(320 100% 55% / 0.4);
+
+  --color-primary: hsl(320 100% 55%);
+  --color-primary-foreground: hsl(0 0% 100%);
+
+  --color-secondary: hsl(180 100% 50%);
+  --color-secondary-foreground: hsl(240 20% 3%);
+
+  --color-muted: hsl(240 20% 12%);
+  --color-muted-foreground: hsl(180 30% 70%);
+
+  --color-accent: hsl(280 100% 60%);
+  --color-accent-foreground: hsl(0 0% 100%);
+
+  --color-destructive: hsl(0 100% 50%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+:root {
+  --background: 240 20% 3%;
+  --foreground: 180 100% 95%;
+  --card: 240 25% 6%;
+  --card-foreground: 180 100% 95%;
+  --popover: 240 25% 6%;
+  --popover-foreground: 180 100% 95%;
+  --primary: 320 100% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 180 100% 50%;
+  --secondary-foreground: 240 20% 3%;
+  --muted: 240 20% 12%;
+  --muted-foreground: 180 30% 70%;
+  --accent: 280 100% 60%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 320 100% 55% / 0.3;
+  --input: 320 100% 55% / 0.3;
+  --ring: 320 100% 55%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-body antialiased bg-background text-foreground;
+    background-image: 
+      linear-gradient(to right, hsl(320 100% 55% / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(320 100% 55% / 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    background-position: center center;
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-wider uppercase;
+  }
+}
+
+@layer utilities {
+  .text-shadow-neon {
+    text-shadow: 0 0 5px hsl(var(--primary) / 0.5), 0 0 15px hsl(var(--primary) / 0.3);
+  }
+  .text-shadow-neon-cyan {
+    text-shadow: 0 0 5px hsl(var(--secondary) / 0.5), 0 0 15px hsl(var(--secondary) / 0.3);
+  }
+  .box-shadow-neon {
+    box-shadow: 0 0 10px hsl(var(--primary) / 0.3), inset 0 0 10px hsl(var(--primary) / 0.1);
+  }
+  .box-shadow-neon-cyan {
+    box-shadow: 0 0 10px hsl(var(--secondary) / 0.3), inset 0 0 10px hsl(var(--secondary) / 0.1);
+  }
+  .box-shadow-neon-hover:hover {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.6), inset 0 0 15px hsl(var(--primary) / 0.2);
+  }
+  .box-shadow-neon-cyan-hover:hover {
+    box-shadow: 0 0 20px hsl(var(--secondary) / 0.6), inset 0 0 15px hsl(var(--secondary) / 0.2);
+  }
+}
+
+/* Custom Markdown Styles */
+.prose {
+  @apply text-foreground font-body text-lg leading-relaxed;
+}
+.prose h1, .prose h2, .prose h3 {
+  @apply text-secondary font-display uppercase tracking-widest mt-8 mb-4;
+  text-shadow: 0 0 5px hsl(var(--secondary) / 0.5), 0 0 15px hsl(var(--secondary) / 0.3);
+}
+.prose a {
+  @apply text-primary hover:text-secondary transition-colors underline decoration-primary/50 underline-offset-4 hover:decoration-secondary;
+}
+.prose code {
+  @apply bg-muted text-secondary px-2 py-1 rounded font-mono text-sm border border-secondary/20;
+}
+.prose pre {
+  @apply bg-muted p-4 rounded-xl overflow-x-auto border border-primary/20 my-6;
+  box-shadow: 0 0 10px hsl(var(--primary) / 0.3), inset 0 0 10px hsl(var(--primary) / 0.1);
+}
+.prose pre code {
+  @apply bg-transparent border-none p-0 text-foreground shadow-none;
+}
+.prose blockquote {
+  @apply border-l-4 border-primary pl-4 italic text-muted-foreground bg-primary/5 py-2 pr-4 rounded-r-lg;
+}
+.prose img {
+  @apply rounded-xl border border-primary/30 shadow-lg shadow-primary/20 w-full;
+}
+.prose ul {
+  @apply list-disc list-inside my-4 pl-4 space-y-2;
+}
+.prose ol {
+  @apply list-decimal list-inside my-4 pl-4 space-y-2;
+}

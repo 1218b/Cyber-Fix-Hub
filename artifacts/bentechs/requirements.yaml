@@ -1,0 +1,12 @@
+packages:
+  "react-markdown": "To render post content beautifully with markdown"
+  "clsx": "For conditional tailwind classes"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "lucide-react": "For modern, consistent icons"
+  "date-fns": "For formatting post publication dates"
+  "react-hook-form": "For robust form state management in the admin section"
+
+notes:
+  - Using generated React Query hooks from @workspace/api-client-react
+  - Routing single posts using slug to match user expectations, finding the post from the useListPosts array
+  - Using a dark cyberpunk neon aesthetic with deep blacks, neon pinks, cyans, and purples

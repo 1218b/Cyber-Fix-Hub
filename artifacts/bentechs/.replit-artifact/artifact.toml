@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "BenTechs"
+version = "1.0.0"
+id = "artifacts/bentechs"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 21557
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/bentechs run dev"
+
+[services.env]
+PORT = "21557"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/bentechs", "run", "build"]
+publicDir = "artifacts/bentechs/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
