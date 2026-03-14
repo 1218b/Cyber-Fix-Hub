@@ -33,6 +33,9 @@ export const ListPostsResponse = zod.object({
       slug: zod.string(),
       excerpt: zod.string(),
       content: zod.string(),
+      steps: zod
+        .string()
+        .describe("JSON-encoded array of TutorialStep objects"),
       categoryId: zod.number(),
       categoryName: zod.string(),
       categorySlug: zod.string(),
@@ -56,6 +59,10 @@ export const CreatePostBody = zod.object({
   title: zod.string(),
   excerpt: zod.string(),
   content: zod.string(),
+  steps: zod
+    .string()
+    .optional()
+    .describe("JSON-encoded array of TutorialStep objects"),
   categoryId: zod.number(),
   featuredImage: zod.string().optional(),
   featured: zod.boolean().optional(),
@@ -77,6 +84,7 @@ export const GetPostResponse = zod.object({
   slug: zod.string(),
   excerpt: zod.string(),
   content: zod.string(),
+  steps: zod.string().describe("JSON-encoded array of TutorialStep objects"),
   categoryId: zod.number(),
   categoryName: zod.string(),
   categorySlug: zod.string(),
@@ -101,6 +109,10 @@ export const UpdatePostBody = zod.object({
   title: zod.string().optional(),
   excerpt: zod.string().optional(),
   content: zod.string().optional(),
+  steps: zod
+    .string()
+    .optional()
+    .describe("JSON-encoded array of TutorialStep objects"),
   categoryId: zod.number().optional(),
   featuredImage: zod.string().optional(),
   featured: zod.boolean().optional(),
@@ -115,6 +127,7 @@ export const UpdatePostResponse = zod.object({
   slug: zod.string(),
   excerpt: zod.string(),
   content: zod.string(),
+  steps: zod.string().describe("JSON-encoded array of TutorialStep objects"),
   categoryId: zod.number(),
   categoryName: zod.string(),
   categorySlug: zod.string(),

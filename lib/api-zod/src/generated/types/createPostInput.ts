@@ -10,6 +10,8 @@ export interface CreatePostInput {
   title: string;
   excerpt: string;
   content: string;
+  /** JSON-encoded array of TutorialStep objects */
+  steps?: string;
   categoryId: number;
   featuredImage?: string;
   featured?: boolean;

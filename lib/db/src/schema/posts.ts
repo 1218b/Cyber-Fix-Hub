@@ -19,6 +19,7 @@ export const postsTable = pgTable("posts", {
   slug: text("slug").notNull().unique(),
   excerpt: text("excerpt").notNull(),
   content: text("content").notNull(),
+  steps: text("steps").notNull().default("[]"),
   categoryId: integer("category_id").notNull().references(() => categoriesTable.id),
   featuredImage: text("featured_image"),
   featured: boolean("featured").notNull().default(false),

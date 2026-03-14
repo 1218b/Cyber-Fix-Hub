@@ -12,6 +12,8 @@ export interface Post {
   slug: string;
   excerpt: string;
   content: string;
+  /** JSON-encoded array of TutorialStep objects */
+  steps: string;
   categoryId: number;
   categoryName: string;
   categorySlug: string;

@@ -9,6 +9,12 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface TutorialStep {
+  title: string;
+  explanation: string;
+  image?: string;
+}
+
 export interface Category {
   id: number;
   name: string;
@@ -27,6 +33,8 @@ export interface Post {
   slug: string;
   excerpt: string;
   content: string;
+  /** JSON-encoded array of TutorialStep objects */
+  steps: string;
   categoryId: number;
   categoryName: string;
   categorySlug: string;
@@ -49,6 +57,8 @@ export interface CreatePostInput {
   title: string;
   excerpt: string;
   content: string;
+  /** JSON-encoded array of TutorialStep objects */
+  steps?: string;
   categoryId: number;
   featuredImage?: string;
   featured?: boolean;
@@ -61,6 +71,8 @@ export interface UpdatePostInput {
   title?: string;
   excerpt?: string;
   content?: string;
+  /** JSON-encoded array of TutorialStep objects */
+  steps?: string;
   categoryId?: number;
   featuredImage?: string;
   featured?: boolean;

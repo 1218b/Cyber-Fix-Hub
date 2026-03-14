@@ -15,4 +15,5 @@ export * from "./listPostsParams";
 export * from "./post";
 export * from "./postListResponse";
 export * from "./successResponse";
+export * from "./tutorialStep";
 export * from "./updatePostInput";

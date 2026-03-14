@@ -20,9 +20,18 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function calcReadTime(content: string): number {
-  const wordCount = content.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(wordCount / 200));
+function calcReadTime(content: string, steps: string): number {
+  let words = content.trim().split(/\s+/).length;
+  try {
+    const parsed = JSON.parse(steps);
+    if (Array.isArray(parsed)) {
+      for (const step of parsed) {
+        words += (step.title || "").split(/\s+/).length;
+        words += (step.explanation || "").split(/\s+/).length;
+      }
+    }
+  } catch {}
+  return Math.max(1, Math.ceil(words / 200));
 }
 
 function mapPost(p: any) {
@@ -34,8 +43,29 @@ function mapPost(p: any) {
     tags: p.tags ?? "",
     viewCount: p.viewCount ?? 0,
     readTime: p.readTime ?? 0,
+    steps: p.steps ?? "[]",
   };
 }
+
+const POST_SELECT = {
+  id: postsTable.id,
+  title: postsTable.title,
+  slug: postsTable.slug,
+  excerpt: postsTable.excerpt,
+  content: postsTable.content,
+  steps: postsTable.steps,
+  categoryId: postsTable.categoryId,
+  categoryName: categoriesTable.name,
+  categorySlug: categoriesTable.slug,
+  featuredImage: postsTable.featuredImage,
+  featured: postsTable.featured,
+  published: postsTable.published,
+  viewCount: postsTable.viewCount,
+  readTime: postsTable.readTime,
+  tags: postsTable.tags,
+  createdAt: postsTable.createdAt,
+  updatedAt: postsTable.updatedAt,
+};
 
 router.get("/posts", async (req, res) => {
   try {
@@ -71,24 +101,7 @@ router.get("/posts", async (req, res) => {
 
     const [posts, totalResult] = await Promise.all([
       db
-        .select({
-          id: postsTable.id,
-          title: postsTable.title,
-          slug: postsTable.slug,
-          excerpt: postsTable.excerpt,
-          content: postsTable.content,
-          categoryId: postsTable.categoryId,
-          categoryName: categoriesTable.name,
-          categorySlug: categoriesTable.slug,
-          featuredImage: postsTable.featuredImage,
-          featured: postsTable.featured,
-          published: postsTable.published,
-          viewCount: postsTable.viewCount,
-          readTime: postsTable.readTime,
-          tags: postsTable.tags,
-          createdAt: postsTable.createdAt,
-          updatedAt: postsTable.updatedAt,
-        })
+        .select(POST_SELECT)
         .from(postsTable)
         .innerJoin(categoriesTable, eq(postsTable.categoryId, categoriesTable.id))
         .where(whereClause)
@@ -102,10 +115,7 @@ router.get("/posts", async (req, res) => {
         .where(whereClause),
     ]);
 
-    res.json({
-      posts: posts.map(mapPost),
-      total: totalResult[0].count,
-    });
+    res.json({ posts: posts.map(mapPost), total: totalResult[0].count });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Internal server error" });
@@ -116,7 +126,8 @@ router.post("/posts", async (req, res) => {
   try {
     const body = CreatePostBody.parse(req.body);
     const slug = slugify(body.title) + "-" + Date.now();
-    const readTime = body.readTime ?? calcReadTime(body.content);
+    const steps = body.steps ?? "[]";
+    const readTime = body.readTime ?? calcReadTime(body.content, steps);
 
     const [post] = await db
       .insert(postsTable)
@@ -125,6 +136,7 @@ router.post("/posts", async (req, res) => {
         slug,
         excerpt: body.excerpt,
         content: body.content,
+        steps,
         categoryId: body.categoryId,
         featuredImage: body.featuredImage ?? null,
         featured: body.featured ?? false,
@@ -151,24 +163,7 @@ router.get("/posts/:id", async (req, res) => {
   try {
     const { id } = GetPostParams.parse(req.params);
     const posts = await db
-      .select({
-        id: postsTable.id,
-        title: postsTable.title,
-        slug: postsTable.slug,
-        excerpt: postsTable.excerpt,
-        content: postsTable.content,
-        categoryId: postsTable.categoryId,
-        categoryName: categoriesTable.name,
-        categorySlug: categoriesTable.slug,
-        featuredImage: postsTable.featuredImage,
-        featured: postsTable.featured,
-        published: postsTable.published,
-        viewCount: postsTable.viewCount,
-        readTime: postsTable.readTime,
-        tags: postsTable.tags,
-        createdAt: postsTable.createdAt,
-        updatedAt: postsTable.updatedAt,
-      })
+      .select(POST_SELECT)
       .from(postsTable)
       .innerJoin(categoriesTable, eq(postsTable.categoryId, categoriesTable.id))
       .where(eq(postsTable.id, id))
@@ -207,16 +202,26 @@ router.put("/posts/:id", async (req, res) => {
     const updates: any = { updatedAt: new Date() };
     if (body.title !== undefined) updates.title = body.title;
     if (body.excerpt !== undefined) updates.excerpt = body.excerpt;
-    if (body.content !== undefined) {
-      updates.content = body.content;
-      if (!body.readTime) updates.readTime = calcReadTime(body.content);
-    }
+    if (body.content !== undefined) updates.content = body.content;
+    if (body.steps !== undefined) updates.steps = body.steps;
     if (body.categoryId !== undefined) updates.categoryId = body.categoryId;
     if (body.featuredImage !== undefined) updates.featuredImage = body.featuredImage;
     if (body.featured !== undefined) updates.featured = body.featured;
     if (body.published !== undefined) updates.published = body.published;
-    if (body.readTime !== undefined) updates.readTime = body.readTime;
     if (body.tags !== undefined) updates.tags = body.tags;
+
+    const currentContent = updates.content;
+    const currentSteps = updates.steps;
+    if (!body.readTime && (currentContent !== undefined || currentSteps !== undefined)) {
+      const existingPosts = await db.select().from(postsTable).where(eq(postsTable.id, id)).limit(1);
+      if (existingPosts.length > 0) {
+        updates.readTime = calcReadTime(
+          currentContent ?? existingPosts[0].content,
+          currentSteps ?? existingPosts[0].steps
+        );
+      }
+    }
+    if (body.readTime !== undefined) updates.readTime = body.readTime;
 
     const [updated] = await db
       .update(postsTable)

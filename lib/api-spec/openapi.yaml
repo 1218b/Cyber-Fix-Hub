@@ -190,6 +190,19 @@ components:
       required:
         - status
 
+    TutorialStep:
+      type: object
+      properties:
+        title:
+          type: string
+        explanation:
+          type: string
+        image:
+          type: string
+      required:
+        - title
+        - explanation
+
     Category:
       type: object
       properties:
@@ -232,6 +245,9 @@ components:
           type: string
         content:
           type: string
+        steps:
+          type: string
+          description: JSON-encoded array of TutorialStep objects
         categoryId:
           type: integer
         categoryName:
@@ -260,6 +276,7 @@ components:
         - slug
         - excerpt
         - content
+        - steps
         - categoryId
         - categoryName
         - categorySlug
@@ -293,6 +310,9 @@ components:
           type: string
         content:
           type: string
+        steps:
+          type: string
+          description: JSON-encoded array of TutorialStep objects
         categoryId:
           type: integer
         featuredImage:
@@ -320,6 +340,9 @@ components:
           type: string
         content:
           type: string
+        steps:
+          type: string
+          description: JSON-encoded array of TutorialStep objects
         categoryId:
           type: integer
         featuredImage:
