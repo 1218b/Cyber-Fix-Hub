@@ -8,6 +8,7 @@ import {
   GetPostParams,
   UpdatePostParams,
   DeletePostParams,
+  IncrementPostViewParams,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -17,6 +18,23 @@ function slugify(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+function calcReadTime(content: string): number {
+  const wordCount = content.trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(wordCount / 200));
+}
+
+function mapPost(p: any) {
+  return {
+    ...p,
+    createdAt: p.createdAt instanceof Date ? p.createdAt.toISOString() : p.createdAt,
+    updatedAt: p.updatedAt instanceof Date ? p.updatedAt.toISOString() : p.updatedAt,
+    featuredImage: p.featuredImage ?? null,
+    tags: p.tags ?? "",
+    viewCount: p.viewCount ?? 0,
+    readTime: p.readTime ?? 0,
+  };
 }
 
 router.get("/posts", async (req, res) => {
@@ -65,6 +83,9 @@ router.get("/posts", async (req, res) => {
           featuredImage: postsTable.featuredImage,
           featured: postsTable.featured,
           published: postsTable.published,
+          viewCount: postsTable.viewCount,
+          readTime: postsTable.readTime,
+          tags: postsTable.tags,
           createdAt: postsTable.createdAt,
           updatedAt: postsTable.updatedAt,
         })
@@ -82,12 +103,7 @@ router.get("/posts", async (req, res) => {
     ]);
 
     res.json({
-      posts: posts.map((p) => ({
-        ...p,
-        createdAt: p.createdAt.toISOString(),
-        updatedAt: p.updatedAt.toISOString(),
-        featuredImage: p.featuredImage ?? null,
-      })),
+      posts: posts.map(mapPost),
       total: totalResult[0].count,
     });
   } catch (err) {
@@ -100,6 +116,7 @@ router.post("/posts", async (req, res) => {
   try {
     const body = CreatePostBody.parse(req.body);
     const slug = slugify(body.title) + "-" + Date.now();
+    const readTime = body.readTime ?? calcReadTime(body.content);
 
     const [post] = await db
       .insert(postsTable)
@@ -112,6 +129,8 @@ router.post("/posts", async (req, res) => {
         featuredImage: body.featuredImage ?? null,
         featured: body.featured ?? false,
         published: body.published ?? true,
+        readTime,
+        tags: body.tags ?? "",
       })
       .returning();
 
@@ -121,13 +140,7 @@ router.post("/posts", async (req, res) => {
       .where(eq(categoriesTable.id, post.categoryId))
       .limit(1);
 
-    res.status(201).json({
-      ...post,
-      categoryName: cat[0]?.name ?? "",
-      categorySlug: cat[0]?.slug ?? "",
-      createdAt: post.createdAt.toISOString(),
-      updatedAt: post.updatedAt.toISOString(),
-    });
+    res.status(201).json(mapPost({ ...post, categoryName: cat[0]?.name ?? "", categorySlug: cat[0]?.slug ?? "" }));
   } catch (err) {
     console.error(err);
     res.status(400).json({ error: "Invalid data" });
@@ -150,6 +163,9 @@ router.get("/posts/:id", async (req, res) => {
         featuredImage: postsTable.featuredImage,
         featured: postsTable.featured,
         published: postsTable.published,
+        viewCount: postsTable.viewCount,
+        readTime: postsTable.readTime,
+        tags: postsTable.tags,
         createdAt: postsTable.createdAt,
         updatedAt: postsTable.updatedAt,
       })
@@ -162,13 +178,21 @@ router.get("/posts/:id", async (req, res) => {
       res.status(404).json({ error: "Post not found" });
       return;
     }
-    const p = posts[0];
-    res.json({
-      ...p,
-      createdAt: p.createdAt.toISOString(),
-      updatedAt: p.updatedAt.toISOString(),
-      featuredImage: p.featuredImage ?? null,
-    });
+    res.json(mapPost(posts[0]));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/posts/:id/view", async (req, res) => {
+  try {
+    const { id } = IncrementPostViewParams.parse(req.params);
+    await db
+      .update(postsTable)
+      .set({ viewCount: sql`${postsTable.viewCount} + 1` })
+      .where(eq(postsTable.id, id));
+    res.json({ success: true });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Internal server error" });
@@ -183,11 +207,16 @@ router.put("/posts/:id", async (req, res) => {
     const updates: any = { updatedAt: new Date() };
     if (body.title !== undefined) updates.title = body.title;
     if (body.excerpt !== undefined) updates.excerpt = body.excerpt;
-    if (body.content !== undefined) updates.content = body.content;
+    if (body.content !== undefined) {
+      updates.content = body.content;
+      if (!body.readTime) updates.readTime = calcReadTime(body.content);
+    }
     if (body.categoryId !== undefined) updates.categoryId = body.categoryId;
     if (body.featuredImage !== undefined) updates.featuredImage = body.featuredImage;
     if (body.featured !== undefined) updates.featured = body.featured;
     if (body.published !== undefined) updates.published = body.published;
+    if (body.readTime !== undefined) updates.readTime = body.readTime;
+    if (body.tags !== undefined) updates.tags = body.tags;
 
     const [updated] = await db
       .update(postsTable)
@@ -206,13 +235,7 @@ router.put("/posts/:id", async (req, res) => {
       .where(eq(categoriesTable.id, updated.categoryId))
       .limit(1);
 
-    res.json({
-      ...updated,
-      categoryName: cat[0]?.name ?? "",
-      categorySlug: cat[0]?.slug ?? "",
-      createdAt: updated.createdAt.toISOString(),
-      updatedAt: updated.updatedAt.toISOString(),
-    });
+    res.json(mapPost({ ...updated, categoryName: cat[0]?.name ?? "", categorySlug: cat[0]?.slug ?? "" }));
   } catch (err) {
     console.error(err);
     res.status(400).json({ error: "Invalid data" });

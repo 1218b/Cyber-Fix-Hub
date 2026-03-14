@@ -31,6 +31,7 @@ function Router() {
       <main className="flex-grow">
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/tutorials" component={Posts} />
           <Route path="/posts" component={Posts} />
           <Route path="/posts/:slug" component={PostDetail} />
           <Route path="/admin" component={Admin} />

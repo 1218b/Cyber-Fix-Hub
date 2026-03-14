@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Search, Menu, X, TerminalSquare } from "lucide-react";
+import { Search, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/Button";
 
@@ -17,37 +17,35 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { name: "DATABANKS", path: "/posts" },
-    { name: "SYSTEM_ADMIN", path: "/admin" },
+    { name: "Home", path: "/" },
+    { name: "Tutorials", path: "/tutorials" },
+    { name: "Admin", path: "/admin" },
   ];
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-lg border-b border-primary/30 box-shadow-neon transition-all">
+    <header className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          
-          {/* Logo */}
+        <div className="flex items-center justify-between h-16">
           <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className="flex items-center gap-3 group">
+            <Link href="/" className="flex items-center gap-3">
               <img 
                 src={`${import.meta.env.BASE_URL}bentechs-logo.png`} 
-                alt="BenTechs Logo" 
-                className="h-12 w-auto object-contain drop-shadow-[0_0_8px_hsl(var(--primary))]"
+                alt="BenTechs" 
+                className="h-8 w-auto object-contain"
               />
             </Link>
           </div>
 
-          {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
-            <nav className="flex space-x-8">
+            <nav className="flex space-x-6">
               {navLinks.map((link) => (
                 <Link 
                   key={link.path} 
                   href={link.path}
-                  className={`text-sm font-display font-bold uppercase tracking-widest transition-colors ${
-                    location === link.path 
-                      ? "text-primary text-shadow-neon" 
-                      : "text-foreground hover:text-secondary hover:text-shadow-neon-cyan"
+                  className={`text-sm font-medium transition-colors ${
+                    location === link.path || (link.path !== '/' && location.startsWith(link.path))
+                      ? "text-primary" 
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {link.name}
@@ -55,53 +53,52 @@ export function Navbar() {
               ))}
             </nav>
 
-            <form onSubmit={handleSearch} className="relative">
+            <form onSubmit={handleSearch} className="relative group">
               <input
                 type="text"
-                placeholder="Query Database..."
+                placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-64 bg-card/50 border border-primary/30 rounded-full py-2 pl-10 pr-4 text-sm font-body focus:outline-none focus:border-secondary focus:box-shadow-neon-cyan transition-all placeholder:text-muted-foreground/50 text-foreground"
+                className="w-48 bg-muted/30 border border-border rounded-md py-1.5 pl-9 pr-3 text-sm font-body focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-muted-foreground/70 text-foreground"
               />
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-primary" />
-              <button type="submit" className="hidden">Search</button>
+              <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
             </form>
           </div>
 
-          {/* Mobile menu button */}
           <div className="md:hidden flex items-center">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-primary hover:text-secondary transition-colors"
+              className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              {isMobileMenuOpen ? <X className="h-8 w-8" /> : <Menu className="h-8 w-8" />}
+              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-card border-b border-primary/30 animate-in slide-in-from-top-2">
+        <div className="md:hidden bg-background border-b border-border">
           <div className="px-4 pt-2 pb-6 space-y-4">
-            <form onSubmit={handleSearch} className="relative mt-4">
+            <form onSubmit={handleSearch} className="relative mt-2">
               <input
                 type="text"
-                placeholder="Query Database..."
+                placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-background border border-primary/30 rounded-lg py-3 pl-10 pr-4 text-sm font-body focus:outline-none focus:border-secondary"
+                className="w-full bg-muted/30 border border-border rounded-md py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-primary"
               />
-              <Search className="absolute left-3 top-3.5 h-5 w-5 text-primary" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             </form>
             
-            <nav className="flex flex-col space-y-2 mt-4">
+            <nav className="flex flex-col space-y-1">
               {navLinks.map((link) => (
                 <Link 
                   key={link.path} 
                   href={link.path}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="block px-3 py-3 text-base font-display font-bold uppercase tracking-widest text-foreground hover:bg-primary/10 hover:text-primary rounded-md transition-colors"
+                  className={`block px-3 py-2 rounded-md text-base font-medium ${
+                    location === link.path ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  }`}
                 >
                   {link.name}
                 </Link>

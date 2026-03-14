@@ -18,6 +18,9 @@ export interface Post {
   featuredImage?: string;
   featured: boolean;
   published: boolean;
+  viewCount: number;
+  readTime: number;
+  tags: string;
   createdAt: string;
   updatedAt: string;
 }

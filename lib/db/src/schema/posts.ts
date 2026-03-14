@@ -23,10 +23,13 @@ export const postsTable = pgTable("posts", {
   featuredImage: text("featured_image"),
   featured: boolean("featured").notNull().default(false),
   published: boolean("published").notNull().default(true),
+  viewCount: integer("view_count").notNull().default(0),
+  readTime: integer("read_time").notNull().default(0),
+  tags: text("tags").notNull().default(""),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true, createdAt: true, updatedAt: true, viewCount: true });
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof postsTable.$inferSelect;

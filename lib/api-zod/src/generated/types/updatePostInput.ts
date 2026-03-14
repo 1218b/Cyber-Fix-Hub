@@ -14,4 +14,6 @@ export interface UpdatePostInput {
   featuredImage?: string;
   featured?: boolean;
   published?: boolean;
+  readTime?: number;
+  tags?: string;
 }

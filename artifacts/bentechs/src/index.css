@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -7,36 +7,36 @@
 
 @theme inline {
   --font-display: 'Orbitron', sans-serif;
-  --font-body: 'Rajdhani', sans-serif;
+  --font-body: 'Inter', sans-serif;
 
-  --color-background: hsl(240 20% 3%);
-  --color-foreground: hsl(180 100% 95%);
-  --color-border: hsl(320 100% 55% / 0.3);
-  --color-input: hsl(320 100% 55% / 0.3);
-  --color-ring: hsl(320 100% 55%);
+  --color-background: #0a0b14;
+  --color-foreground: #f3f4f6;
+  --color-border: #1f2937;
+  --color-input: #1f2937;
+  --color-ring: #a855f7;
 
-  --color-card: hsl(240 25% 6%);
-  --color-card-foreground: hsl(180 100% 95%);
-  --color-card-border: hsl(320 100% 55% / 0.4);
+  --color-card: #11131e;
+  --color-card-foreground: #f3f4f6;
+  --color-card-border: #1f2937;
 
-  --color-popover: hsl(240 25% 6%);
-  --color-popover-foreground: hsl(180 100% 95%);
-  --color-popover-border: hsl(320 100% 55% / 0.4);
+  --color-popover: #11131e;
+  --color-popover-foreground: #f3f4f6;
+  --color-popover-border: #1f2937;
 
-  --color-primary: hsl(320 100% 55%);
-  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary: #a855f7; /* Electric Purple */
+  --color-primary-foreground: #ffffff;
 
-  --color-secondary: hsl(180 100% 50%);
-  --color-secondary-foreground: hsl(240 20% 3%);
+  --color-secondary: #06b6d4; /* Cyan */
+  --color-secondary-foreground: #ffffff;
 
-  --color-muted: hsl(240 20% 12%);
-  --color-muted-foreground: hsl(180 30% 70%);
+  --color-muted: #1f2937;
+  --color-muted-foreground: #9ca3af;
 
-  --color-accent: hsl(280 100% 60%);
-  --color-accent-foreground: hsl(0 0% 100%);
+  --color-accent: #ec4899; /* Hot Pink */
+  --color-accent-foreground: #ffffff;
 
-  --color-destructive: hsl(0 100% 50%);
-  --color-destructive-foreground: hsl(0 0% 100%);
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
 
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -45,25 +45,25 @@
 }
 
 :root {
-  --background: 240 20% 3%;
-  --foreground: 180 100% 95%;
-  --card: 240 25% 6%;
-  --card-foreground: 180 100% 95%;
-  --popover: 240 25% 6%;
-  --popover-foreground: 180 100% 95%;
-  --primary: 320 100% 55%;
+  --background: 234 33% 6%;
+  --foreground: 210 40% 98%;
+  --card: 231 28% 9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 231 28% 9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 271 91% 65%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 180 100% 50%;
-  --secondary-foreground: 240 20% 3%;
-  --muted: 240 20% 12%;
-  --muted-foreground: 180 30% 70%;
-  --accent: 280 100% 60%;
+  --secondary: 189 94% 43%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 217 24% 17%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 330 81% 60%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 100% 50%;
+  --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --border: 320 100% 55% / 0.3;
-  --input: 320 100% 55% / 0.3;
-  --ring: 320 100% 55%;
+  --border: 217 24% 17%;
+  --input: 217 24% 17%;
+  --ring: 271 91% 65%;
 }
 
 @layer base {
@@ -73,70 +73,69 @@
 
   body {
     @apply font-body antialiased bg-background text-foreground;
-    background-image: 
-      linear-gradient(to right, hsl(320 100% 55% / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(320 100% 55% / 0.05) 1px, transparent 1px);
-    background-size: 50px 50px;
-    background-position: center center;
-    background-attachment: fixed;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.03) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: -1;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-wider uppercase;
+    @apply font-display tracking-wide font-bold;
   }
 }
 
 @layer utilities {
-  .text-shadow-neon {
-    text-shadow: 0 0 5px hsl(var(--primary) / 0.5), 0 0 15px hsl(var(--primary) / 0.3);
+  .neon-border {
+    @apply border-primary/50 shadow-[0_0_10px_rgba(168,85,247,0.2)];
   }
-  .text-shadow-neon-cyan {
-    text-shadow: 0 0 5px hsl(var(--secondary) / 0.5), 0 0 15px hsl(var(--secondary) / 0.3);
-  }
-  .box-shadow-neon {
-    box-shadow: 0 0 10px hsl(var(--primary) / 0.3), inset 0 0 10px hsl(var(--primary) / 0.1);
-  }
-  .box-shadow-neon-cyan {
-    box-shadow: 0 0 10px hsl(var(--secondary) / 0.3), inset 0 0 10px hsl(var(--secondary) / 0.1);
-  }
-  .box-shadow-neon-hover:hover {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.6), inset 0 0 15px hsl(var(--primary) / 0.2);
-  }
-  .box-shadow-neon-cyan-hover:hover {
-    box-shadow: 0 0 20px hsl(var(--secondary) / 0.6), inset 0 0 15px hsl(var(--secondary) / 0.2);
+  .neon-border-cyan {
+    @apply border-secondary/50 shadow-[0_0_10px_rgba(6,182,212,0.2)];
   }
 }
 
-/* Custom Markdown Styles */
 .prose {
-  @apply text-foreground font-body text-lg leading-relaxed;
+  @apply text-foreground font-body text-base leading-7;
 }
 .prose h1, .prose h2, .prose h3 {
-  @apply text-secondary font-display uppercase tracking-widest mt-8 mb-4;
-  text-shadow: 0 0 5px hsl(var(--secondary) / 0.5), 0 0 15px hsl(var(--secondary) / 0.3);
+  @apply text-foreground font-display mt-10 mb-4 font-bold tracking-tight;
 }
+.prose h1 { @apply text-3xl; }
+.prose h2 { @apply text-2xl border-b border-border pb-2; }
+.prose h3 { @apply text-xl; }
+
 .prose a {
-  @apply text-primary hover:text-secondary transition-colors underline decoration-primary/50 underline-offset-4 hover:decoration-secondary;
+  @apply text-primary hover:text-primary/80 transition-colors underline underline-offset-4 decoration-primary/30 hover:decoration-primary;
 }
 .prose code {
-  @apply bg-muted text-secondary px-2 py-1 rounded font-mono text-sm border border-secondary/20;
+  @apply bg-muted/50 text-secondary px-1.5 py-0.5 rounded-md font-mono text-sm border border-border;
 }
 .prose pre {
-  @apply bg-muted p-4 rounded-xl overflow-x-auto border border-primary/20 my-6;
-  box-shadow: 0 0 10px hsl(var(--primary) / 0.3), inset 0 0 10px hsl(var(--primary) / 0.1);
+  @apply bg-[#0d0d12] p-5 rounded-xl overflow-x-auto border border-border my-6;
 }
 .prose pre code {
-  @apply bg-transparent border-none p-0 text-foreground shadow-none;
+  @apply bg-transparent border-none p-0 text-foreground/90 shadow-none text-sm;
 }
 .prose blockquote {
-  @apply border-l-4 border-primary pl-4 italic text-muted-foreground bg-primary/5 py-2 pr-4 rounded-r-lg;
+  @apply border-l-2 border-primary pl-6 italic text-muted-foreground my-6;
 }
 .prose img {
-  @apply rounded-xl border border-primary/30 shadow-lg shadow-primary/20 w-full;
+  @apply rounded-xl border border-border my-8 w-full bg-muted/20;
 }
 .prose ul {
-  @apply list-disc list-inside my-4 pl-4 space-y-2;
+  @apply list-disc list-inside my-6 pl-2 space-y-2 text-muted-foreground;
 }
 .prose ol {
-  @apply list-decimal list-inside my-4 pl-4 space-y-2;
+  @apply list-decimal list-inside my-6 pl-2 space-y-2 text-muted-foreground;
+}
+.prose p {
+  @apply text-foreground/80 mb-6;
 }

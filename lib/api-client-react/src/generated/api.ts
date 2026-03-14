@@ -38,7 +38,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -539,6 +538,90 @@ export const useDeletePost = <
   TContext
 > => {
   return useMutation(getDeletePostMutationOptions(options));
+};
+
+/**
+ * @summary Increment view count for a post
+ */
+export const getIncrementPostViewUrl = (id: number) => {
+  return `/api/posts/${id}/view`;
+};
+
+export const incrementPostView = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getIncrementPostViewUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getIncrementPostViewMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof incrementPostView>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof incrementPostView>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["incrementPostView"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof incrementPostView>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return incrementPostView(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type IncrementPostViewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof incrementPostView>>
+>;
+
+export type IncrementPostViewMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Increment view count for a post
+ */
+export const useIncrementPostView = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof incrementPostView>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof incrementPostView>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getIncrementPostViewMutationOptions(options));
 };
 
 /**

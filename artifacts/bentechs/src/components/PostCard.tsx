@@ -1,60 +1,61 @@
 import { Link } from "wouter";
 import { format } from "date-fns";
-import { Calendar, Tag } from "lucide-react";
+import { Clock, Eye } from "lucide-react";
 import type { Post } from "@workspace/api-client-react";
 
 interface PostCardProps {
   post: Post;
 }
 
+const placeholderImages = [
+  "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&h=400&fit=crop",
+  "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=800&h=400&fit=crop",
+  "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=400&fit=crop",
+  "https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=800&h=400&fit=crop",
+  "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=800&h=400&fit=crop"
+];
+
 export function PostCard({ post }: PostCardProps) {
-  // Use a fallback cyberpunk aesthetic image if none is provided
-  const placeholderImages = [
-    "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=600&fit=crop", // Microchip
-    "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&h=600&fit=crop", // Retro PC
-    "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&h=600&fit=crop", // Matrix code
-  ];
   const fallbackImage = placeholderImages[post.id % placeholderImages.length];
 
   return (
     <Link href={`/posts/${post.slug}`} className="group block h-full">
-      <article className="relative h-full flex flex-col bg-card border border-primary/20 rounded-xl overflow-hidden hover:border-secondary transition-all duration-500 box-shadow-neon-hover hover:-translate-y-2">
-        
-        {/* Glow effect element behind card */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-        <div className="relative h-48 sm:h-56 overflow-hidden border-b border-primary/20">
+      <article className="relative h-full flex flex-col bg-card border border-border rounded-xl overflow-hidden hover:neon-border transition-all duration-300 hover:-translate-y-1">
+        <div className="relative h-48 overflow-hidden bg-muted">
           <img 
             src={post.featuredImage || fallbackImage} 
             alt={post.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
-          <div className="absolute top-4 right-4 bg-background/80 backdrop-blur-md border border-secondary text-secondary px-3 py-1 text-xs font-display font-bold uppercase tracking-wider rounded-sm box-shadow-neon-cyan flex items-center gap-1">
-            <Tag className="w-3 h-3" />
+          <div className="absolute top-4 left-4 bg-primary/20 backdrop-blur-md border border-primary text-primary-foreground px-2.5 py-1 text-xs font-semibold rounded-md shadow-[0_0_8px_rgba(168,85,247,0.4)]">
             {post.categoryName}
           </div>
         </div>
 
-        <div className="p-6 flex flex-col flex-grow relative z-10">
-          <div className="flex items-center gap-2 text-muted-foreground font-mono text-xs mb-3">
-            <Calendar className="w-4 h-4 text-primary" />
-            <time dateTime={post.createdAt}>
-              {format(new Date(post.createdAt), "MMM dd, yyyy")}
-            </time>
-          </div>
-
-          <h3 className="text-xl font-display font-bold text-foreground mb-3 leading-tight group-hover:text-secondary group-hover:text-shadow-neon-cyan transition-all">
+        <div className="p-5 flex flex-col flex-grow">
+          <h3 className="text-xl font-display font-bold text-foreground mb-2 leading-tight group-hover:text-primary transition-colors">
             {post.title}
           </h3>
 
-          <p className="text-muted-foreground font-body text-base line-clamp-3 mb-6 flex-grow">
+          <p className="text-muted-foreground text-sm line-clamp-2 mb-4 flex-grow">
             {post.excerpt}
           </p>
 
-          <div className="mt-auto flex items-center text-primary font-display font-bold text-sm tracking-widest uppercase">
-            <span className="group-hover:mr-2 transition-all">Access File</span>
-            <span className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300">
-              →
+          <div className="mt-auto flex items-center justify-between text-muted-foreground text-xs font-medium">
+            <div className="flex items-center gap-4">
+              <span className="flex items-center gap-1.5">
+                <time dateTime={post.createdAt}>
+                  {format(new Date(post.createdAt), "MMM d, yyyy")}
+                </time>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" />
+                {post.readTime || 5} min read
+              </span>
+            </div>
+            <span className="flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5" />
+              {post.viewCount || 0}
             </span>
           </div>
         </div>

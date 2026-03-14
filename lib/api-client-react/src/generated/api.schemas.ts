@@ -33,6 +33,9 @@ export interface Post {
   featuredImage?: string;
   featured: boolean;
   published: boolean;
+  viewCount: number;
+  readTime: number;
+  tags: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,6 +53,8 @@ export interface CreatePostInput {
   featuredImage?: string;
   featured?: boolean;
   published?: boolean;
+  readTime?: number;
+  tags?: string;
 }
 
 export interface UpdatePostInput {
@@ -60,6 +65,8 @@ export interface UpdatePostInput {
   featuredImage?: string;
   featured?: boolean;
   published?: boolean;
+  readTime?: number;
+  tags?: string;
 }
 
 export interface SuccessResponse {

@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -40,6 +39,9 @@ export const ListPostsResponse = zod.object({
       featuredImage: zod.string().optional(),
       featured: zod.boolean(),
       published: zod.boolean(),
+      viewCount: zod.number(),
+      readTime: zod.number(),
+      tags: zod.string(),
       createdAt: zod.string(),
       updatedAt: zod.string(),
     }),
@@ -58,6 +60,8 @@ export const CreatePostBody = zod.object({
   featuredImage: zod.string().optional(),
   featured: zod.boolean().optional(),
   published: zod.boolean().optional(),
+  readTime: zod.number().optional(),
+  tags: zod.string().optional(),
 });
 
 /**
@@ -79,6 +83,9 @@ export const GetPostResponse = zod.object({
   featuredImage: zod.string().optional(),
   featured: zod.boolean(),
   published: zod.boolean(),
+  viewCount: zod.number(),
+  readTime: zod.number(),
+  tags: zod.string(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -98,6 +105,8 @@ export const UpdatePostBody = zod.object({
   featuredImage: zod.string().optional(),
   featured: zod.boolean().optional(),
   published: zod.boolean().optional(),
+  readTime: zod.number().optional(),
+  tags: zod.string().optional(),
 });
 
 export const UpdatePostResponse = zod.object({
@@ -112,6 +121,9 @@ export const UpdatePostResponse = zod.object({
   featuredImage: zod.string().optional(),
   featured: zod.boolean(),
   published: zod.boolean(),
+  viewCount: zod.number(),
+  readTime: zod.number(),
+  tags: zod.string(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -124,6 +136,18 @@ export const DeletePostParams = zod.object({
 });
 
 export const DeletePostResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Increment view count for a post
+ */
+export const IncrementPostViewParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const IncrementPostViewResponse = zod.object({
   success: zod.boolean(),
   message: zod.string().optional(),
 });
